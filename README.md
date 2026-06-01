@@ -13,14 +13,7 @@ A modern Digital Audio Workstation (DAW) project designed for music production, 
 * Project save and load system
 * Low-latency audio processing
 
-## Screenshots
-
-Add screenshots of the application here.
-
-```md
-![Main Window](screenshots/main-window.png)
-```
-
+  
 ## Requirements
 
 Before building ProDAW, ensure you have:
@@ -108,20 +101,8 @@ If you discover a bug, please create an issue describing:
 * Steps to reproduce
 * System specifications
 
-## License
-
-Add your chosen license here.
-
-Example:
-
-```text
-MIT License
-```
 
 ## Author
 
 Created by Thecodercomau.
 
-## Acknowledgements
-
-Special thanks to contributors, testers, and the open-source audio development community.
