@@ -1,0 +1,237 @@
+﻿<Window x:Class="ProDAW.UI.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:ProDAW.UI.Views"
+        Title="ProDAW"
+        Width="1440" Height="900"
+        MinWidth="1200" MinHeight="700"
+        WindowStartupLocation="CenterScreen"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="ClearType">
+
+    <Window.Resources>
+        <Style x:Key="FadeOnVisible" TargetType="FrameworkElement">
+            <Setter Property="Opacity" Value="0" />
+            <Style.Triggers>
+                <Trigger Property="Visibility" Value="Visible">
+                    <Trigger.EnterActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.18" />
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </Trigger.EnterActions>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="48"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="220"/>
+        </Grid.RowDefinitions>
+
+        <!-- Transport Toolbar -->
+        <Border Grid.Row="0" Background="{StaticResource BgSecondaryBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1">
+            <DockPanel LastChildFill="False" Margin="8,0">
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+                    <Button Style="{StaticResource TransportPlay}" Content="▶ Play" Command="{Binding PlayCommand}"/>
+                    <Button Style="{StaticResource ToolbarButton}" Content="⏸ Pause" Command="{Binding PauseCommand}"/>
+                    <Button Style="{StaticResource ToolbarButton}" Content="⏹ Stop" Command="{Binding StopCommand}"/>
+                    <Button Style="{StaticResource TransportRecord}" Content="● Rec" Command="{Binding RecordCommand}"/>
+                    <Rectangle Width="1" Fill="{StaticResource BorderBrush}" Margin="8,6"/>
+                    <ToggleButton Style="{StaticResource ToolbarToggle}" Content="Loop" IsChecked="{Binding LoopEnabled}" Command="{Binding ToggleLoopCommand}"/>
+                    <ToggleButton Style="{StaticResource ToolbarToggle}" Content="Metro" IsChecked="{Binding MetronomeEnabled}" Command="{Binding ToggleMetronomeCommand}"/>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <TextBlock Text="BPM" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <TextBox Text="{Binding Tempo, UpdateSourceTrigger=PropertyChanged}" Width="48" VerticalAlignment="Center"
+                             Background="{StaticResource BgTertiaryBrush}" Foreground="{StaticResource TextPrimaryBrush}" BorderBrush="{StaticResource BorderBrush}"/>
+                    <TextBlock Text="{Binding TimeSignature}" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" Margin="16,0,0,0" FontWeight="SemiBold"/>
+                    <TextBlock Text="Playhead:" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                    <TextBlock Text="{Binding PlayheadBeat, StringFormat=N2}" Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" Margin="6,0,0,0" FontWeight="SemiBold"/>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                    <Button Style="{StaticResource ToolbarButton}" Content="Save" Command="{Binding SaveProjectCommand}"/>
+                    <Button Style="{StaticResource ToolbarButton}" Content="Undo" Command="{Binding UndoCommand}"/>
+                    <Button Style="{StaticResource ToolbarButton}" Content="Redo" Command="{Binding RedoCommand}"/>
+                    <Button Style="{StaticResource ToolbarButton}" Content="Export" Command="{Binding ExportCommand}"/>
+                    <TextBlock Text="{Binding ProjectTitle}" Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" Margin="12,0,0,0" FontWeight="SemiBold"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Main workspace -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="220"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Left Browser -->
+            <Border Grid.Column="0" Background="{StaticResource BgSecondaryBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,1,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="140"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Style="{StaticResource PanelHeader}" Text="Library"/>
+                    <ListBox Grid.Row="1" ItemsSource="{Binding BrowserCategories}" SelectedItem="{Binding SelectedBrowserCategory}"
+                             ItemContainerStyle="{StaticResource BrowserItem}" Background="Transparent" BorderThickness="0"/>
+                    <ListBox x:Name="BrowserItemsListBox" Grid.Row="2" ItemsSource="{Binding BrowserItems}" SelectedItem="{Binding SelectedBrowserItem}" Background="Transparent" BorderThickness="0"
+                             ItemContainerStyle="{StaticResource BrowserItem}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                    <Button Background="Transparent" BorderThickness="0" Padding="12,8" HorizontalContentAlignment="Left"
+                                        Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                        Command="{Binding DataContext.OpenBrowserItemCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                        CommandParameter="{Binding}">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                        <TextBlock Text="{Binding Category}" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    </StackPanel>
+                                    <Button.ContextMenu>
+                                        <ContextMenu>
+                                            <MenuItem Header="Open" Command="{Binding PlacementTarget.Tag.OpenBrowserItemCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                                            <MenuItem Header="Edit..." Command="{Binding PlacementTarget.Tag.EditBrowserItemCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                                            <MenuItem Header="Remove" Command="{Binding PlacementTarget.Tag.RemoveBrowserItemCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                                        </ContextMenu>
+                                    </Button.ContextMenu>
+                                </Button>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </Border>
+
+            <!-- Center + workspace tabs -->
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <StackPanel Orientation="Horizontal" Background="{StaticResource BgSecondaryBrush}">
+                    <Button Style="{StaticResource ToolbarButton}" Content="Playlist" Command="{Binding SelectCenterViewCommand}" CommandParameter="Playlist"/>
+                    <Button Style="{StaticResource ToolbarButton}" Content="Pattern" Command="{Binding SelectCenterViewCommand}" CommandParameter="PatternEditor"/>
+                    <Button Style="{StaticResource ToolbarButton}" Content="Piano Roll" Command="{Binding SelectCenterViewCommand}" CommandParameter="PianoRoll"/>
+                    <Button Style="{StaticResource ToolbarButton}" Content="Automation" Command="{Binding SelectCenterViewCommand}" CommandParameter="Automation"/>
+                </StackPanel>
+
+                <Grid Grid.Row="1" Background="{StaticResource BgPrimaryBrush}">
+                    <!-- Playlist -->
+                    <Grid Visibility="{Binding CenterView, Converter={StaticResource ViewVisibilityConverter}, ConverterParameter=Playlist}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <ItemsControl ItemsSource="{Binding Patterns}" Margin="12,8">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{StaticResource BgTertiaryBrush}" CornerRadius="4" Padding="12,6" Margin="4,0"
+                                            BorderBrush="{Binding Color}" BorderThickness="2,0,0,0">
+                                        <TextBlock Text="{Binding Name}" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding Tracks}" Margin="12">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Height="48" Margin="0,2">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="140"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Border Background="{StaticResource BgSecondaryBrush}" Padding="8,0">
+                                                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                            </Border>
+                                            <Border Grid.Column="1" Background="{StaticResource BgTertiaryBrush}" Margin="2,0,0,0" CornerRadius="2">
+                                                <Border Width="200" HorizontalAlignment="Left" Margin="40,8" Background="{StaticResource AccentBrush}" Opacity="0.6" CornerRadius="2"/>
+                                            </Border>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+
+                    <!-- Pattern Editor -->
+                    <views:PatternEditorView Style="{StaticResource FadeOnVisible}" Visibility="{Binding CenterView, Converter={StaticResource ViewVisibilityConverter}, ConverterParameter=PatternEditor}"/>
+
+                    <!-- Piano Roll -->
+                    <views:PianoRollView Style="{StaticResource FadeOnVisible}" Visibility="{Binding CenterView, Converter={StaticResource ViewVisibilityConverter}, ConverterParameter=PianoRoll}"/>
+
+                    <!-- Automation placeholder -->
+                    <Grid Style="{StaticResource FadeOnVisible}" Visibility="{Binding CenterView, Converter={StaticResource ViewVisibilityConverter}, ConverterParameter=Automation}">
+                        <TextBlock Text="Automation Editor" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   Foreground="{StaticResource TextSecondaryBrush}" FontSize="16"/>
+                    </Grid>
+                </Grid>
+            </Grid>
+        </Grid>
+
+        <!-- Bottom workspace -->
+        <Border Grid.Row="2" Background="{StaticResource BgSecondaryBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <StackPanel Orientation="Horizontal">
+                    <Button Style="{StaticResource ToolbarButton}" Content="Mixer" Command="{Binding SelectBottomViewCommand}" CommandParameter="Mixer"/>
+                    <Button Style="{StaticResource ToolbarButton}" Content="Audio Editor" Command="{Binding SelectBottomViewCommand}" CommandParameter="AudioEditor"/>
+                    <Button Style="{StaticResource ToolbarButton}" Content="MIDI Editor" Command="{Binding SelectBottomViewCommand}" CommandParameter="MidiEditor"/>
+                    <Button Style="{StaticResource ToolbarButton}" Content="Studio AI" Command="{Binding SelectBottomViewCommand}" CommandParameter="AiChat"/>
+                </StackPanel>
+
+                <Grid Grid.Row="1">
+                    <views:MixerView Style="{StaticResource FadeOnVisible}" DataContext="{Binding}" Visibility="{Binding BottomView, Converter={StaticResource ViewVisibilityConverter}, ConverterParameter=Mixer}"/>
+                    <Grid Style="{StaticResource FadeOnVisible}" Visibility="{Binding BottomView, Converter={StaticResource ViewVisibilityConverter}, ConverterParameter=AudioEditor}">
+                        <TextBlock Text="Audio Editor — waveform editing" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}"/>
+                    </Grid>
+                    <Grid Style="{StaticResource FadeOnVisible}" Visibility="{Binding BottomView, Converter={StaticResource ViewVisibilityConverter}, ConverterParameter=MidiEditor}">
+                        <TextBlock Text="MIDI Editor" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}"/>
+                    </Grid>
+                    <Grid Style="{StaticResource FadeOnVisible}" Visibility="{Binding BottomView, Converter={StaticResource ViewVisibilityConverter}, ConverterParameter=AiChat}" Margin="12">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel>
+                                <TextBlock Text="{Binding AiChatOutput}" TextWrapping="Wrap" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8"/>
+                                <ItemsControl ItemsSource="{Binding AiChatHistory}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,2" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </ScrollViewer>
+                        <DockPanel Grid.Row="1" Margin="0,8,0,0">
+                            <Button DockPanel.Dock="Right" Content="Send" Command="{Binding SendAiMessageCommand}" Style="{StaticResource ToolbarButton}" Margin="8,0,0,0"/>
+                            <TextBox Text="{Binding AiChatInput, UpdateSourceTrigger=PropertyChanged}" Background="{StaticResource BgTertiaryBrush}"
+                                     Foreground="{StaticResource TextPrimaryBrush}" BorderBrush="{StaticResource BorderBrush}" Padding="8"
+                                     VerticalContentAlignment="Center"/>
+                        </DockPanel>
+                    </Grid>
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
